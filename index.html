@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pet Shop Focinho Gelado — Gestão Completa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              100: '#cffafe',
+              200: '#a5f3fc',
+              500: '#06b6d4',
+              600: '#0891b2',
+              700: '#0e7490',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #f0f9ff; }
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #a5f3fc; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #22d3ee; }
+
+    /* Animação suave de entrada */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.25s ease-out forwards; }
+
+    /* Animação da maquininha */
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.5); }
+      70% { transform: scale(1); box-shadow: 0 0 0 14px rgba(6, 182, 212, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(6, 182, 212, 0); }
+    }
+    .pulse-ring { animation: pulseRing 1.6s infinite; }
+
+    /* Transição da sidebar mobile */
+    #sidebar { transition: transform 0.25s ease-in-out; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex overflow-x-hidden">
+
+  <!-- Overlay mobile -->
+  <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/40 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+  <!-- Menu Lateral Esquerdo -->
+  <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 bg-white border-r border-cyan-100 flex flex-col -translate-x-full lg:translate-x-0 shrink-0 shadow-sm">
+    <!-- Logo -->
+    <div class="h-18 py-3 px-5 flex items-center justify-between border-b border-cyan-100/80 bg-gradient-to-r from-cyan-50/70 to-sky-50/40">
+      <div class="flex items-center gap-3">
+        <div class="relative shrink-0">
+          <img src="logo.jpg" alt="Pet Shop Focinho Gelado" class="w-11 h-11 rounded-full object-cover border-2 border-amber-400 shadow-sm" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div style="display:none" class="w-11 h-11 rounded-full bg-cyan-500 text-amber-300 border-2 border-amber-400 items-center justify-center shadow-sm">
+            <i class="fa-solid fa-paw text-lg"></i>
+          </div>
+        </div>
+        <div>
+          <span class="font-extrabold text-cyan-900 text-base tracking-tight block leading-tight">Focinho Gelado</span>
+          <span class="text-[11px] font-semibold text-amber-600 uppercase tracking-wider">Pet Shop & Vet</span>
+        </div>
+      </div>
+      <button onclick="toggleSidebar()" class="lg:hidden text-slate-400 hover:text-cyan-700 p-1">
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Navegação -->
+    <nav class="flex-1 overflow-y-auto p-4 space-y-1" id="navMenu">
+      <button onclick="navigate('dashboard')" data-view="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-colors text-cyan-700 bg-cyan-50">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-100 text-cyan-600"><i class="fa-solid fa-grip"></i></span>
+        Visão Geral
+      </button>
+
+      <div class="pt-4 pb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Módulos do Sistema</div>
+
+      <button onclick="navigate('agenda')" data-view="agenda" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-regular fa-calendar-check"></i></span>
+        Agenda de Banho e Tosa
+      </button>
+
+      <button onclick="navigate('pdv')" data-view="pdv" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-solid fa-cart-shopping"></i></span>
+        PDV e Caixa Rápido
+      </button>
+
+      <button onclick="navigate('estoque')" data-view="estoque" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-solid fa-box-open"></i></span>
+        Estoque
+      </button>
+
+      <button onclick="navigate('fiscal')" data-view="fiscal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+        Nota Fiscal
+      </button>
+
+      <button onclick="navigate('financeiro')" data-view="financeiro" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-solid fa-wallet"></i></span>
+        Financeiro
+      </button>
+
+      <button onclick="navigate('maquininha')" data-view="maquininha" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-regular fa-credit-card"></i></span>
+        Maquininha Integrada
+      </button>
+
+      <button onclick="navigate('veterinario')" data-view="veterinario" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-solid fa-stethoscope"></i></span>
+        Veterinário
+      </button>
+
+      <button onclick="navigate('pacotes')" data-view="pacotes" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-cyan-50/60 transition-colors">
+        <span class="w-8 h-8 rounded-lg flex items-center justify-center bg-cyan-50 text-cyan-600"><i class="fa-solid fa-ticket"></i></span>
+        Pacotes e Comissão
+      </button>
+    </nav>
+
+    <!-- Rodapé Sidebar -->
+    <div class="p-4 border-t border-cyan-100/70">
+      <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors flex items-center justify-center gap-2">
+        <i class="fa-solid fa-rotate-left"></i> Restaurar dados de exemplo
+      </button>
+    </div>
+  </aside>
+
+  <!-- Conteúdo Principal -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Topbar -->
+    <header class="h-16 bg-white/85 backdrop-blur-md border-b border-cyan-100 sticky top-0 z-20 px-4 sm:px-8 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button onclick="toggleSidebar()" class="lg:hidden w-9 h-9 rounded-lg border border-cyan-200 flex items-center justify-center text-cyan-700 hover:bg-cyan-50">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+          <h1 id="pageTitle" class="text-lg font-bold text-slate-900 leading-tight">Visão Geral</h1>
+          <p id="pageSubtitle" class="text-xs text-slate-500 hidden sm:block">Trazer o cliente de volta é o começo. O resto do dia a dia também está lá.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-full text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Caixa Aberto
+        </div>
+        <div class="relative shrink-0">
+          <img src="logo.jpg" alt="Focinho Gelado" class="w-9 h-9 rounded-full object-cover border-2 border-amber-400 shadow-xs" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+          <div style="display:none" class="w-9 h-9 rounded-full bg-amber-400 text-cyan-950 font-extrabold text-xs items-center justify-center border border-amber-500 shadow-xs">
+            FG
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Área de Views -->
+    <main id="appContent" class="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto animate-fade">
+      <!-- Renderizado dinamicamente via JS -->
+    </main>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-slate-900 text-white px-5 py-3 rounded-xl shadow-xl text-sm font-medium flex items-center gap-3 max-w-sm border border-cyan-500/30">
+    <i id="toastIcon" class="fa-solid fa-circle-check text-amber-400"></i>
+    <span id="toastMsg">Ação realizada com sucesso!</span>
+  </div>
+
+  <!-- Modal Genérico -->
+  <div id="modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/45 backdrop-blur-xs" onclick="closeModal()"></div>
+    <div class="relative bg-white rounded-2xl shadow-2xl border border-cyan-100 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 animate-fade">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-lg font-bold text-slate-900">Título</h3>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-cyan-50 text-slate-400 hover:text-cyan-700 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // ESTADO E DADOS INICIAIS (SALVOS EM localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'focinho_gelado_data_v1';
+
+    const defaultData = {
+      agendamentos: [
+        { id: 1, pet: 'Thor', raca: 'Golden Retriever', tutor: 'Mariana Souza', whatsapp: '5591988881111', servico: 'Banho + Tosa Higiênica', horario: '09:30', levaTraz: true, pacoteSaldo: '2/4', status: 'Em atendimento', profissional: 'Carlos' },
+        { id: 2, pet: 'Luna', raca: 'Shih Tzu', tutor: 'Roberto Alves', whatsapp: '5591988882222', servico: 'Banho + Tosa na Tesoura', horario: '10:15', levaTraz: false, pacoteSaldo: '3/4', status: 'Pronto', profissional: 'Ana' },
+        { id: 3, pet: 'Mel', raca: 'Poodle', tutor: 'Fernanda Lima', whatsapp: '5591988883333', servico: 'Banho Simples', horario: '11:00', levaTraz: true, pacoteSaldo: 'Avulso', status: 'Aguardando', profissional: 'Carlos' },
+        { id: 4, pet: 'Bob', raca: 'Bulldog Francês', tutor: 'João Pedro', whatsapp: '5591988884444', servico: 'Banho + Hidratação', horario: '14:00', levaTraz: false, pacoteSaldo: '1/4', status: 'Aguardando', profissional: 'Ana' }
+      ],
+      produtos: [
+        { id: 101, codigo: '78910001', nome: 'Ração Golden Fórmula Frango (Granel)', categoria: 'Ração', granel: true, preco: 18.90, estoque: 42.5, minimo: 15, validade: '2027-06-10' },
+        { id: 102, codigo: '78910002', nome: 'Shampoo Neutro Pet 500ml', categoria: 'Higiene', granel: false, preco: 34.50, estoque: 4, minimo: 10, validade: '2027-02-20' },
+        { id: 103, codigo: '78910003', nome: 'Antipulgas Simparic 10-20kg', categoria: 'Medicamento', granel: false, preco: 112.00, estoque: 12, minimo: 5, validade: '2027-01-15' },
+        { id: 104, codigo: '78910004', nome: 'Ração Premier Gatos Castrados (Granel)', categoria: 'Ração', granel: true, preco: 26.50, estoque: 8.0, minimo: 12, validade: '2027-04-30' },
+        { id: 105, codigo: '78910005', nome: 'Petisco Bifinho Carne 500g', categoria: 'Petiscos', granel: false, preco: 22.00, estoque: 18, minimo: 8, validade: '2027-03-05' },
+        { id: 106, codigo: '78910006', nome: 'Areia Higiênica Sílica 1.8kg', categoria: 'Higiene', granel: false, preco: 45.90, estoque: 3, minimo: 6, validade: '2028-12-01' }
+      ],
+      vendas: [
+        { id: 501, cliente: 'Consumidor Final', total: 146.50, forma: 'PIX', data: '17/12/2026 09:05', itens: '1x Antipulgas Simparic, 1x Shampoo Neutro' },
+        { id: 502, cliente: 'Mariana Souza', total: 85.00, forma: 'Crédito 2x', data: '17/12/2026 09:18', itens: 'Banho + Tosa Higiênica (Thor)' }
+      ],
+      notasFiscais: [
+        { id: 901, numero: '000412', tipo: 'NFC-e', cliente: 'Pet Shop Focinho Gelado - Consumidor Final', valor: 146.50, status: 'Autorizada', data: '17/12/2026 09:06' },
+        { id: 902, numero: '000187', tipo: 'NFS-e', cliente: 'Mariana Souza (Focinho Gelado)', valor: 85.00, status: 'Autorizada', data: '17/12/2026 09:19' },
+        { id: 903, numero: '000054', tipo: 'NF-e', cliente: 'Pet Shop Focinho Gelado LTDA', valor: 620.00, status: 'Pendente', data: '16/12/2026 17:40' }
+      ],
+      financeiro: [
+        { id: 1, tipo: 'receber', descricao: 'Venda PDV #501 (PIX)', valor: 146.50, vencimento: '17/12/2026', pago: true },
+        { id: 2, tipo: 'receber', descricao: 'Serviço Banho e Tosa - Thor', valor: 85.00, vencimento: '17/12/2026', pago: true },
+        { id: 3, tipo: 'receber', descricao: 'Pacote Mensal - Luna (Shih Tzu)', valor: 240.00, vencimento: '18/12/2026', pago: false },
+        { id: 4, tipo: 'pagar', descricao: 'Fornecedor Distribuidora Rações PA', valor: 890.00, vencimento: '20/12/2026', pago: false },
+        { id: 5, tipo: 'pagar', descricao: 'Energia Elétrica da Loja', valor: 310.00, vencimento: '17/12/2026', pago: true }
+      ],
+      prontuarios: [
+        {
+          id: 1,
+          pet: 'Thor',
+          especie: 'Cão · Golden Retriever · 3 anos',
+          tutor: 'Mariana Souza',
+          registros: [
+            { tipo: 'Vacina', data: '10/11/2026', titulo: 'Vacina V10 (Reforço Anual)', detalhe: 'Lote V10-9942 · Próxima dose em 10/11/2027' },
+            { tipo: 'Consulta', data: '02/12/2026', titulo: 'Check-up Dermatológico', detalhe: 'Pele saudável, leve sensibilidade na orelha esquerda. Peso: 31,4 kg.' },
+            { tipo: 'Receita', data: '02/12/2026', titulo: 'Solução Otológica', detalhe: 'Aplicar 4 gotas no ouvido esquerdo a cada 12h por 7 dias.' }
+          ]
+        },
+        {
+          id: 2,
+          pet: 'Luna',
+          especie: 'Cão · Shih Tzu · 2 anos',
+          tutor: 'Roberto Alves',
+          registros: [
+            { tipo: 'Exame', data: '05/12/2026', titulo: 'Hemograma Completo', detalhe: 'Resultados dentro dos parâmetros normais.' },
+            { tipo: 'Vacina', data: '15/09/2026', titulo: 'Antirrábica', detalhe: 'Lote RAB-331 · Próxima dose em 15/09/2027' }
+          ]
+        }
+      ],
+      pacotes: [
+        { id: 1, pet: 'Thor', tutor: 'Mariana Souza', plano: 'Pacote 4 Banhos + Tosa', total: 4, usados: 2, valor: 280.00 },
+        { id: 2, pet: 'Luna', tutor: 'Roberto Alves', plano: 'Pacote 4 Banhos Tesoura', total: 4, usados: 1, valor: 320.00 },
+        { id: 3, pet: 'Bob', tutor: 'João Pedro', plano: 'Pacote 4 Banhos + Hidratação', total: 4, usados: 3, valor: 260.00 }
+      ],
+      profissionais: [
+        { id: 1, nome: 'Carlos Mendes', cargo: 'Banhista / Tosador', comissaoPct: 30, servicosMes: 48, faturamento: 3840.00 },
+        { id: 2, nome: 'Ana Beatriz', cargo: 'Tosadora Master', comissaoPct: 35, servicosMes: 42, faturamento: 4620.00 },
+        { id: 3, nome: 'Dra. Camila Rocha', cargo: 'Médica Veterinária', comissaoPct: 40, servicosMes: 26, faturamento: 5200.00 }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(defaultData);
+    let cart = [];
+    let currentView = 'dashboard';
+    let selectedPetId = db.prontuarios[0]?.id || 1;
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function resetDemoData() {
+      db = structuredClone(defaultData);
+      cart = [];
+      saveDB();
+      showToast('Dados do Pet Shop Focinho Gelado restaurados!');
+      renderCurrentView();
+    }
+
+    function formatBRL(v) {
+      return Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      document.getElementById('toastMsg').textContent = msg;
+      icon.className = type === 'success' ? 'fa-solid fa-circle-check text-amber-400' : 'fa-solid fa-circle-info text-cyan-400';
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function toggleSidebar() {
+      const sb = document.getElementById('sidebar');
+      const ov = document.getElementById('sidebarOverlay');
+      sb.classList.toggle('-translate-x-full');
+      ov.classList.toggle('hidden');
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = html;
+      const m = document.getElementById('modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal() {
+      const m = document.getElementById('modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO
+    // =========================================================================
+    const viewMeta = {
+      dashboard:   { title: 'Visão Geral', subtitle: 'Pet Shop Focinho Gelado • Gestão completa do seu dia a dia' },
+      agenda:      { title: 'Agenda de Banho e Tosa', subtitle: 'Pacotes com saldo, leva-e-traz e aviso de pet pronto no WhatsApp' },
+      pdv:         { title: 'PDV e Caixa Rápido', subtitle: 'Leitor de código, PIX na tela e venda a granel por quilo' },
+      estoque:     { title: 'Estoque', subtitle: 'XML do fornecedor, validade e previsão de reposição' },
+      fiscal:      { title: 'Nota Fiscal', subtitle: 'NFC-e, NF-e e NFS-e saindo integradas à venda' },
+      financeiro:  { title: 'Financeiro', subtitle: 'Caixa do dia, contas a pagar e receber, lucro' },
+      maquininha:  { title: 'Maquininha Integrada', subtitle: 'O valor vai direto do sistema pro cartão' },
+      veterinario: { title: 'Veterinário', subtitle: 'Prontuário, receitas, exames e carteira de vacinas' },
+      pacotes:     { title: 'Pacotes e Comissão', subtitle: 'Pacote de banhos com saldo e comissão de cada profissional' }
+    };
+
+    function navigate(view) {
+      currentView = view;
+      document.getElementById('pageTitle').textContent = viewMeta[view].title;
+      document.getElementById('pageSubtitle').textContent = viewMeta[view].subtitle;
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.view === view;
+        btn.classList.toggle('bg-cyan-50', active);
+        btn.classList.toggle('text-cyan-700', active);
+        btn.classList.toggle('text-slate-600', !active);
+      });
+
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarOverlay').classList.add('hidden');
+      }
+
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      const container = document.getElementById('appContent');
+      container.classList.remove('animate-fade');
+      void container.offsetWidth;
+      container.classList.add('animate-fade');
+
+      switch (currentView) {
+        case 'dashboard': container.innerHTML = renderDashboard(); break;
+        case 'agenda': container.innerHTML = renderAgenda(); break;
+        case 'pdv': container.innerHTML = renderPDV(); break;
+        case 'estoque': container.innerHTML = renderEstoque(); break;
+        case 'fiscal': container.innerHTML = renderFiscal(); break;
+        case 'financeiro': container.innerHTML = renderFinanceiro(); break;
+        case 'maquininha': container.innerHTML = renderMaquininha(); break;
+        case 'veterinario': container.innerHTML = renderVeterinario(); break;
+        case 'pacotes': container.innerHTML = renderPacotes(); break;
+      }
+    }
+
+    // =========================================================================
+    // 0. VISÃO GERAL (Cards dos 8 módulos no estilo Pet Shop Focinho Gelado)
+    // =========================================================================
+    function renderDashboard() {
+      const lowStockCount = db.produtos.filter(p => p.estoque <= p.minimo).length;
+      const entradas = db.financeiro.filter(f => f.tipo === 'receber' && f.pago).reduce((s, f) => s + f.valor, 0);
+      const prontos = db.agendamentos.filter(a => a.status === 'Pronto').length;
+
+      const cards = [
+        { view: 'agenda', icon: 'fa-regular fa-calendar-check', title: 'Agenda de banho e tosa', desc: 'pacotes com saldo, leva-e-traz, aviso de pet pronto' },
+        { view: 'pdv', icon: 'fa-solid fa-cart-shopping', title: 'PDV e caixa rápido', desc: 'leitor de código, PIX na tela, granel por quilo' },
+        { view: 'estoque', icon: 'fa-solid fa-box-open', title: 'Estoque', desc: 'XML do fornecedor, validade, previsão de reposição' },
+        { view: 'fiscal', icon: 'fa-solid fa-file-invoice-dollar', title: 'Nota fiscal', desc: 'NFC-e, NF-e e NFS-e saindo na venda' },
+        { view: 'financeiro', icon: 'fa-solid fa-wallet', title: 'Financeiro', desc: 'caixa do dia, contas a pagar e receber, lucro' },
+        { view: 'maquininha', icon: 'fa-regular fa-credit-card', title: 'Maquininha integrada', desc: 'o valor vai direto do sistema pro cartão' },
+        { view: 'veterinario', icon: 'fa-solid fa-stethoscope', title: 'Veterinário', desc: 'prontuário, receitas, exames e vacinas' },
+        { view: 'pacotes', icon: 'fa-solid fa-ticket', title: 'Pacotes e comissão', desc: 'pacote de banhos com saldo e comissão de cada profissional' }
+      ];
+
+      return `
+        <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-cyan-500 to-sky-500 rounded-2xl p-6 text-white shadow-md shadow-cyan-200/60">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-cyan-950 text-xs font-extrabold uppercase tracking-wider mb-2">Pet Shop Focinho Gelado</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold leading-tight">Painel de Gestão Completa</h2>
+            <p class="text-cyan-50 text-sm mt-1">Trazer o cliente de volta é o começo. O resto do dia a dia também está lá.</p>
+          </div>
+          <div class="shrink-0">
+            <img src="logo.jpg" alt="Focinho Gelado" class="w-16 h-16 rounded-full object-cover border-3 border-amber-400 shadow-lg" onerror="this.style.display='none';">
+          </div>
+        </div>
+
+        <!-- KPIs Rápidos -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5 flex items-center justify-between shadow-xs">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Agendamentos Hoje</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">${db.agendamentos.length} <span class="text-xs font-semibold text-emerald-600">(${prontos} pronto)</span></p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg"><i class="fa-regular fa-calendar-check"></i></div>
+          </div>
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5 flex items-center justify-between shadow-xs">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Caixa Entradas (Hoje)</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">${formatBRL(entradas)}</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrow-trend-up"></i></div>
+          </div>
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5 flex items-center justify-between shadow-xs">
+            <div>
+              <p class="text-xs font-medium text-slate-500">Alerta de Estoque</p>
+              <p class="text-2xl font-bold text-slate-900 mt-1">${lowStockCount} <span class="text-xs font-semibold text-amber-600">itens baixos</span></p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-lg"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+        </div>
+
+        <!-- Grade dos 8 Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          ${cards.map(c => `
+            <button onclick="navigate('${c.view}')" class="group text-left bg-white border border-cyan-100 hover:border-cyan-400 hover:shadow-md hover:shadow-cyan-100/70 transition-all duration-200 rounded-2xl p-6 flex items-start gap-4">
+              <div class="w-12 h-12 rounded-xl bg-cyan-50 group-hover:bg-cyan-500 text-cyan-600 group-hover:text-amber-300 transition-colors flex items-center justify-center shrink-0 text-lg">
+                <i class="${c.icon}"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-base leading-snug group-hover:text-cyan-700 transition-colors">${c.title}</h3>
+                <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">${c.desc}</p>
+              </div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 1. AGENDA DE BANHO E TOSA
+    // =========================================================================
+    function renderAgenda() {
+      const badgeStatus = s => {
+        if (s === 'Pronto') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        if (s === 'Em atendimento') return 'bg-cyan-50 text-cyan-700 border-cyan-200';
+        return 'bg-slate-100 text-slate-600 border-slate-200';
+      };
+
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <p class="text-sm text-slate-500">Controle diário de horários, pacotes e aviso rápido no WhatsApp.</p>
+          <button onclick="openNovoAgendamentoModal()" class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm shadow-cyan-200 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus text-amber-300"></i> Novo Agendamento
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${db.agendamentos.map(a => {
+            const msg = encodeURIComponent(`Olá ${a.tutor}! Aqui é do Pet Shop Focinho Gelado 🐾 Passando para avisar que o(a) ${a.pet} já está pronto(a), cheirosinho(a) e esperando por você! ✨`);
+            return `
+              <div class="bg-white border border-cyan-100 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-100 flex items-center justify-center font-bold text-lg">
+                      ${a.pet.charAt(0)}
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <h3 class="font-bold text-slate-900">${a.pet}</h3>
+                        <span class="text-xs text-slate-400">• ${a.raca}</span>
+                      </div>
+                      <p class="text-sm text-slate-600">${a.servico}</p>
+                      <p class="text-xs text-slate-400 mt-0.5"><i class="fa-regular fa-user mr-1"></i> ${a.tutor} • Prof: ${a.profissional}</p>
+                    </div>
+                  </div>
+                  <span class="text-sm font-bold text-cyan-800 bg-cyan-50 border border-cyan-100 px-2.5 py-1 rounded-lg">${a.horario}</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 text-xs font-medium">
+                  <span class="px-2.5 py-1 rounded-full border ${badgeStatus(a.status)}">${a.status}</span>
+                  ${a.levaTraz ? `<span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200"><i class="fa-solid fa-van-shuttle mr-1"></i> Leva-e-traz</span>` : ''}
+                  <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-ticket mr-1"></i> Pacote: ${a.pacoteSaldo}</span>
+                </div>
+
+                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                  <select onchange="atualizarStatusAgenda(${a.id}, this.value)" class="text-xs border border-cyan-200 rounded-lg px-2.5 py-2 bg-cyan-50/40 font-medium text-slate-700 focus:outline-none focus:border-cyan-500">
+                    <option ${a.status==='Aguardando'?'selected':''}>Aguardando</option>
+                    <option ${a.status==='Em atendimento'?'selected':''}>Em atendimento</option>
+                    <option ${a.status==='Pronto'?'selected':''}>Pronto</option>
+                  </select>
+                  <a href="https://wa.me/${a.whatsapp}?text=${msg}" target="_blank" class="ml-auto bg-emerald-500 hover:bg-emerald-600 text-white px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Avisar pet pronto
+                  </a>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function atualizarStatusAgenda(id, status) {
+      const item = db.agendamentos.find(a => a.id === id);
+      if (item) {
+        item.status = status;
+        saveDB();
+        showToast(`Status de ${item.pet} atualizado para "${status}"`);
+        renderCurrentView();
+      }
+    }
+
+    function openNovoAgendamentoModal() {
+      openModal('Novo Agendamento de Banho e Tosa', `
+        <form onsubmit="salvarNovoAgendamento(event)" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Nome do Pet</label><input required name="pet" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" placeholder="Ex: Pipoca"></div>
+            <div><label class="text-xs font-semibold text-slate-600">Raça</label><input required name="raca" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" placeholder="Ex: Yorkshire"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Tutor</label><input required name="tutor" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" placeholder="Nome do cliente"></div>
+            <div><label class="text-xs font-semibold text-slate-600">WhatsApp (com DDD)</label><input required name="whatsapp" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" placeholder="91988880000"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-slate-600">Serviço</label>
+              <select name="servico" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+                <option>Banho Simples</option>
+                <option>Banho + Tosa Higiênica</option>
+                <option>Banho + Tosa na Tesoura</option>
+                <option>Banho + Hidratação</option>
+              </select>
+            </div>
+            <div><label class="text-xs font-semibold text-slate-600">Horário</label><input required type="time" name="horario" value="15:00" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+          </div>
+          <label class="flex items-center gap-2 text-sm text-slate-700">
+            <input type="checkbox" name="levaTraz" class="rounded border-slate-300 text-cyan-600"> Incluir serviço Leva-e-traz
+          </label>
+          <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-2.5 rounded-xl font-semibold text-sm">Salvar Agendamento</button>
+        </form>
+      `);
+    }
+
+    function salvarNovoAgendamento(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const tel = '55' + fd.get('whatsapp').replace(/\D/g, '');
+      db.agendamentos.push({
+        id: Date.now(),
+        pet: fd.get('pet'),
+        raca: fd.get('raca'),
+        tutor: fd.get('tutor'),
+        whatsapp: tel,
+        servico: fd.get('servico'),
+        horario: fd.get('horario'),
+        levaTraz: fd.get('levaTraz') === 'on',
+        pacoteSaldo: 'Avulso',
+        status: 'Aguardando',
+        profissional: 'Carlos'
+      });
+      saveDB();
+      closeModal();
+      showToast('Agendamento adicionado com sucesso!');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 2. PDV E CAIXA RÁPIDO
+    // =========================================================================
+    function renderPDV() {
+      const total = cart.reduce((s, item) => s + (item.preco * item.qtd), 0);
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 space-y-4">
+            <div class="bg-white border border-cyan-100 rounded-2xl p-4 flex items-center gap-3 shadow-xs">
+              <i class="fa-solid fa-barcode text-cyan-600 text-xl"></i>
+              <input id="pdvSearch" oninput="filtrarPDV(this.value)" type="text" placeholder="Buscar produto ou ler código de barras (ex: 78910001)..." class="w-full text-sm focus:outline-none text-slate-800 placeholder:text-slate-400">
+            </div>
+
+            <div id="pdvGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${db.produtos.map(p => `
+                <div class="pdv-item bg-white border border-cyan-100 rounded-2xl p-4 flex flex-col justify-between gap-3 hover:border-cyan-400 transition-colors" data-search="${(p.nome + ' ' + p.codigo).toLowerCase()}">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${p.granel ? 'bg-amber-100 text-amber-800' : 'bg-cyan-50 text-cyan-700'}">
+                        ${p.granel ? 'Granel (por kg)' : p.categoria}
+                      </span>
+                      <span class="text-[11px] text-slate-400">#${p.codigo}</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-900 text-sm mt-2">${p.nome}</h4>
+                    <p class="text-cyan-600 font-bold text-base mt-1">${formatBRL(p.preco)} ${p.granel ? '<span class="text-xs font-normal text-slate-400">/ kg</span>' : ''}</p>
+                  </div>
+                  <button onclick="${p.granel ? `openModalGranel(${p.id})` : `addToCart(${p.id}, 1)`}" class="w-full py-2 rounded-xl bg-cyan-50 hover:bg-cyan-500 text-cyan-700 hover:text-white text-xs font-semibold transition-colors">
+                    ${p.granel ? '<i class="fa-solid fa-weight-scale mr-1"></i> Informar Peso (kg)' : '<i class="fa-solid fa-plus mr-1"></i> Adicionar'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5 flex flex-col h-fit sticky top-24 shadow-xs">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 class="font-bold text-slate-900"><i class="fa-solid fa-basket-shopping text-cyan-600 mr-2"></i>Carrinho</h3>
+              <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">${cart.length} itens</span>
+            </div>
+
+            <div class="divide-y divide-slate-100 my-3 max-h-72 overflow-y-auto">
+              ${cart.length === 0 ? `<p class="text-sm text-slate-400 text-center py-8">Nenhum item adicionado.</p>` : cart.map((c, idx) => `
+                <div class="py-3 flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-sm font-medium text-slate-800 leading-tight">${c.nome}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">${c.qtd} ${c.granel ? 'kg' : 'un'} x ${formatBRL(c.preco)}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-sm font-bold text-slate-900">${formatBRL(c.preco * c.qtd)}</span>
+                    <button onclick="removeFromCart(${idx})" class="text-slate-300 hover:text-rose-500"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-sm text-slate-500 font-medium">Total da Venda</span>
+                <span class="text-2xl font-extrabold text-slate-900">${formatBRL(total)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button ${cart.length===0?'disabled':''} onclick="finalizarVenda('PIX')" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5">
+                  <i class="fa-brands fa-pix"></i> PIX na tela
+                </button>
+                <button ${cart.length===0?'disabled':''} onclick="finalizarVenda('Cartão')" class="bg-cyan-500 hover:bg-cyan-600 disabled:opacity-40 text-white py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5">
+                  <i class="fa-regular fa-credit-card"></i> Cartão
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filtrarPDV(termo) {
+      const q = termo.toLowerCase();
+      document.querySelectorAll('.pdv-item').forEach(el => {
+        el.style.display = el.dataset.search.includes(q) ? 'flex' : 'none';
+      });
+    }
+
+    function openModalGranel(prodId) {
+      const p = db.produtos.find(x => x.id === prodId);
+      openModal('Venda a Granel — ' + p.nome, `
+        <form onsubmit="confirmarGranel(event, ${p.id})" class="space-y-4">
+          <p class="text-sm text-slate-500">Valor por quilo: <strong class="text-slate-800">${formatBRL(p.preco)}/kg</strong></p>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Peso desejado (em kg)</label>
+            <input required type="number" step="0.05" min="0.05" name="peso" value="0.50" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-bold focus:outline-none focus:border-cyan-500">
+          </div>
+          <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-2.5 rounded-xl font-semibold text-sm">Adicionar ao Carrinho</button>
+        </form>
+      `);
+    }
+
+    function confirmarGranel(e, prodId) {
+      e.preventDefault();
+      const peso = parseFloat(new FormData(e.target).get('peso'));
+      addToCart(prodId, peso);
+      closeModal();
+    }
+
+    function addToCart(prodId, qtd) {
+      const p = db.produtos.find(x => x.id === prodId);
+      const existente = cart.find(c => c.id === prodId && !p.granel);
+      if (existente) existente.qtd += qtd;
+      else cart.push({ id: p.id, nome: p.nome, preco: p.preco, qtd, granel: p.granel });
+      showToast(`${p.nome} adicionado!`);
+      renderCurrentView();
+    }
+
+    function removeFromCart(idx) {
+      cart.splice(idx, 1);
+      renderCurrentView();
+    }
+
+    function finalizarVenda(forma) {
+      const total = cart.reduce((s, i) => s + (i.preco * i.qtd), 0);
+      if (forma === 'PIX') {
+        openModal('Pagamento via PIX na Tela', `
+          <div class="text-center space-y-4">
+            <p class="text-sm text-slate-500">Peça ao cliente para escanear o QR Code abaixo:</p>
+            <div class="mx-auto w-48 h-48 bg-slate-50 border-2 border-dashed border-emerald-400 rounded-2xl flex items-center justify-center p-3">
+              <svg viewBox="0 0 100 100" class="w-full h-full text-slate-800" fill="currentColor">
+                <rect x="6" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="14" y="14" width="10" height="10"/>
+                <rect x="68" y="6" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="76" y="14" width="10" height="10"/>
+                <rect x="6" y="68" width="26" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="6"/>
+                <rect x="14" y="76" width="10" height="10"/>
+                <rect x="42" y="10" width="8" height="8"/><rect x="52" y="22" width="8" height="8"/>
+                <rect x="40" y="38" width="18" height="18" rx="2" fill="#10b981"/>
+                <rect x="10" y="42" width="8" height="8"/><rect x="22" y="50" width="8" height="8"/>
+                <rect x="68" y="42" width="10" height="8"/><rect x="82" y="52" width="8" height="10"/>
+                <rect x="44" y="68" width="8" height="14"/><rect x="60" y="76" width="12" height="8"/>
+                <rect x="80" y="76" width="10" height="12"/>
+              </svg>
+            </div>
+            <p class="text-2xl font-extrabold text-emerald-600">${formatBRL(total)}</p>
+            <button onclick="concluirVendaRegistro('PIX', ${total})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white py-3 rounded-xl font-bold text-sm">
+              <i class="fa-solid fa-check mr-1"></i> Confirmar Recebimento PIX
+            </button>
+          </div>
+        `);
+      } else {
+        concluirVendaRegistro('Cartão', total);
+      }
+    }
+
+    function concluirVendaRegistro(forma, total) {
+      const desc = cart.map(c => `${c.qtd}${c.granel?'kg':'x'} ${c.nome}`).join(', ');
+      const id = Math.floor(Math.random() * 900) + 600;
+      db.vendas.unshift({ id, cliente: 'Consumidor Final', total, forma, data: '17/12/2026 agora', itens: desc });
+      db.financeiro.unshift({ id: Date.now(), tipo: 'receber', descricao: `Venda PDV #${id} (${forma})`, valor: total, vencimento: '17/12/2026', pago: true });
+
+      cart.forEach(c => {
+        const prod = db.produtos.find(p => p.id === c.id);
+        if (prod) prod.estoque = Math.max(0, Number((prod.estoque - c.qtd).toFixed(2)));
+      });
+
+      cart = [];
+      saveDB();
+      closeModal();
+      showToast(`Venda de ${formatBRL(total)} finalizada com sucesso!`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 3. ESTOQUE
+    // =========================================================================
+    function renderEstoque() {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <p class="text-sm text-slate-500">Controle de validade, alerta de reposição e entrada via XML.</p>
+          <button onclick="simularImportacaoXML()" class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm shadow-cyan-200 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-file-code text-amber-300"></i> Importar XML do Fornecedor
+          </button>
+        </div>
+
+        <div class="bg-white border border-cyan-100 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-cyan-50/70 text-cyan-900 text-xs uppercase font-semibold border-b border-cyan-100">
+                <tr>
+                  <th class="px-5 py-3.5">Produto</th>
+                  <th class="px-5 py-3.5">Categoria</th>
+                  <th class="px-5 py-3.5">Preço</th>
+                  <th class="px-5 py-3.5">Qtd / Saldo</th>
+                  <th class="px-5 py-3.5">Validade</th>
+                  <th class="px-5 py-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.produtos.map(p => {
+                  const baixo = p.estoque <= p.minimo;
+                  return `
+                    <tr class="hover:bg-cyan-50/30">
+                      <td class="px-5 py-3.5 font-semibold text-slate-900">${p.nome}<span class="block text-[11px] font-normal text-slate-400">Cód: ${p.codigo}</span></td>
+                      <td class="px-5 py-3.5 text-slate-600">${p.categoria}</td>
+                      <td class="px-5 py-3.5 font-medium text-slate-800">${formatBRL(p.preco)}</td>
+                      <td class="px-5 py-3.5 font-bold ${baixo ? 'text-amber-600' : 'text-slate-800'}">${p.estoque} ${p.granel ? 'kg' : 'un'}</td>
+                      <td class="px-5 py-3.5 text-slate-500">${p.validade.split('-').reverse().join('/')}</td>
+                      <td class="px-5 py-3.5">
+                        ${baixo
+                          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200"><i class="fa-solid fa-triangle-exclamation"></i> Repor</span>`
+                          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Normal</span>`}
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function simularImportacaoXML() {
+      const p = db.produtos[1];
+      p.estoque += 12;
+      saveDB();
+      showToast('XML NF-e #4589 importado! +12 un de ' + p.nome);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 4. NOTA FISCAL
+    // =========================================================================
+    function renderFiscal() {
+      return `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <p class="text-sm text-slate-500">Histórico e emissão rápida de NFC-e, NF-e e NFS-e do Pet Shop Focinho Gelado.</p>
+          <button onclick="openEmitirNotaModal()" class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm shadow-cyan-200 flex items-center justify-center gap-2">
+            <i class="fa-solid fa-plus text-amber-300"></i> Emitir Nova Nota
+          </button>
+        </div>
+
+        <div class="bg-white border border-cyan-100 rounded-2xl overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-cyan-50/70 text-cyan-900 text-xs uppercase font-semibold border-b border-cyan-100">
+                <tr>
+                  <th class="px-5 py-3.5">Número</th>
+                  <th class="px-5 py-3.5">Tipo</th>
+                  <th class="px-5 py-3.5">Cliente</th>
+                  <th class="px-5 py-3.5">Valor</th>
+                  <th class="px-5 py-3.5">Data</th>
+                  <th class="px-5 py-3.5">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.notasFiscais.map(n => `
+                  <tr class="hover:bg-cyan-50/30">
+                    <td class="px-5 py-3.5 font-mono font-semibold text-slate-800">${n.numero}</td>
+                    <td class="px-5 py-3.5"><span class="px-2 py-0.5 rounded-md bg-cyan-50 text-cyan-700 font-bold text-xs">${n.tipo}</span></td>
+                    <td class="px-5 py-3.5 text-slate-700">${n.cliente}</td>
+                    <td class="px-5 py-3.5 font-semibold text-slate-900">${formatBRL(n.valor)}</td>
+                    <td class="px-5 py-3.5 text-slate-500">${n.data}</td>
+                    <td class="px-5 py-3.5">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${n.status==='Autorizada' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                        ${n.status}
+                      </span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function openEmitirNotaModal() {
+      openModal('Emitir Nota Fiscal — Focinho Gelado', `
+        <form onsubmit="emitirNotaSimulada(event)" class="space-y-4">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Tipo de Documento</label>
+            <select name="tipo" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+              <option>NFC-e</option><option>NFS-e</option><option>NF-e</option>
+            </select>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Cliente / Razão Social</label><input required name="cliente" value="Pet Shop Focinho Gelado - Consumidor Final" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+          <div><label class="text-xs font-semibold text-slate-600">Valor Total (R$)</label><input required type="number" step="0.01" name="valor" value="120.00" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm"></div>
+          <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-2.5 rounded-xl font-semibold text-sm">Transmitir para SEFAZ (Simulação)</button>
+        </form>
+      `);
+    }
+
+    function emitirNotaSimulada(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const num = String(Math.floor(Math.random() * 900) + 100).padStart(6, '0');
+      db.notasFiscais.unshift({
+        id: Date.now(),
+        numero: num,
+        tipo: fd.get('tipo'),
+        cliente: fd.get('cliente'),
+        valor: parseFloat(fd.get('valor')),
+        status: 'Autorizada',
+        data: '17/12/2026 agora'
+      });
+      saveDB();
+      closeModal();
+      showToast(`Nota ${fd.get('tipo')} #${num} autorizada com sucesso!`);
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 5. FINANCEIRO
+    // =========================================================================
+    function renderFinanceiro() {
+      const entradas = db.financeiro.filter(f => f.tipo === 'receber' && f.pago).reduce((s, f) => s + f.valor, 0);
+      const saidas = db.financeiro.filter(f => f.tipo === 'pagar' && f.pago).reduce((s, f) => s + f.valor, 0);
+      const lucro = entradas - saidas;
+
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-500">Entradas Recebidas</p>
+            <p class="text-2xl font-extrabold text-emerald-600 mt-1">${formatBRL(entradas)}</p>
+          </div>
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-500">Saídas Pagas</p>
+            <p class="text-2xl font-extrabold text-rose-600 mt-1">${formatBRL(saidas)}</p>
+          </div>
+          <div class="bg-white border border-cyan-100 rounded-2xl p-5">
+            <p class="text-xs font-medium text-slate-500">Lucro do Período</p>
+            <p class="text-2xl font-extrabold text-cyan-600 mt-1">${formatBRL(lucro)}</p>
+          </div>
+        </div>
+
+        <div class="bg-white border border-cyan-100 rounded-2xl overflow-hidden shadow-xs">
+          <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-900 text-sm">Contas a Pagar e Receber</div>
+          <div class="divide-y divide-slate-100">
+            ${db.financeiro.map(f => `
+              <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-cyan-50/30">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-xl flex items-center justify-center ${f.tipo==='receber' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}">
+                    <i class="fa-solid ${f.tipo==='receber' ? 'fa-arrow-down' : 'fa-arrow-up'}"></i>
+                  </div>
+                  <div>
+                    <p class="font-semibold text-slate-800 text-sm">${f.descricao}</p>
+                    <p class="text-xs text-slate-400">Vencimento: ${f.vencimento}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="font-bold text-sm ${f.tipo==='receber' ? 'text-emerald-600' : 'text-rose-600'}">
+                    ${f.tipo==='receber' ? '+' : '-'} ${formatBRL(f.valor)}
+                  </span>
+                  <button onclick="toggleContaPaga(${f.id})" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${f.pago ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-cyan-50 hover:text-cyan-700'}">
+                    ${f.pago ? '<i class="fa-solid fa-check mr-1"></i> Pago/Recebido' : 'Marcar como pago'}
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleContaPaga(id) {
+      const f = db.financeiro.find(x => x.id === id);
+      if (f) {
+        f.pago = !f.pago;
+        saveDB();
+        showToast('Lançamento financeiro atualizado!');
+        renderCurrentView();
+      }
+    }
+
+    // =========================================================================
+    // 6. MAQUININHA INTEGRADA
+    // =========================================================================
+    function renderMaquininha() {
+      return `
+        <div class="max-w-xl mx-auto bg-white border border-cyan-100 rounded-2xl p-6 sm:p-8 shadow-xs">
+          <div class="text-center mb-6">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-2xl mb-3 border border-cyan-100">
+              <i class="fa-regular fa-credit-card"></i>
+            </div>
+            <h3 class="font-bold text-slate-900 text-lg">Enviar Valor para a Maquininha</h3>
+            <p class="text-sm text-slate-500">Sem erros de digitação: o valor sai direto do sistema para o terminal.</p>
+          </div>
+
+          <form onsubmit="simularMaquininha(event)" class="space-y-4">
+            <div>
+              <label class="text-xs font-semibold text-slate-600">Valor da Cobrança (R$)</label>
+              <input required type="number" step="0.01" min="1" name="valor" value="149.90" class="w-full mt-1 border border-slate-200 rounded-xl px-4 py-3 text-xl font-extrabold text-slate-900 focus:outline-none focus:border-cyan-500">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-xs font-semibold text-slate-600">Modalidade</label>
+                <select id="maqModalidade" onchange="document.getElementById('maqParcelasWrap').style.display = this.value==='Crédito' ? 'block' : 'none'" name="modalidade" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option>Débito</option>
+                  <option>Crédito</option>
+                </select>
+              </div>
+              <div id="maqParcelasWrap" style="display:none">
+                <label class="text-xs font-semibold text-slate-600">Parcelas</label>
+                <select name="parcelas" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2.5 text-sm bg-white">
+                  <option>1x sem juros</option>
+                  <option>2x sem juros</option>
+                  <option>3x sem juros</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-3.5 rounded-xl font-bold text-sm shadow-sm shadow-cyan-200">
+              <i class="fa-solid fa-paper-plane mr-2 text-amber-300"></i>Enviar para a Máquina
+            </button>
+          </form>
+
+          <div id="maqStatus" class="hidden mt-6 p-6 rounded-2xl bg-cyan-50/50 border border-cyan-100 text-center"></div>
+        </div>
+      `;
+    }
+
+    function simularMaquininha(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const val = parseFloat(fd.get('valor'));
+      const mod = fd.get('modalidade');
+      const box = document.getElementById('maqStatus');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="w-16 h-16 mx-auto rounded-full bg-cyan-500 text-white flex items-center justify-center text-2xl pulse-ring mb-4">
+          <i class="fa-solid fa-wifi"></i>
+        </div>
+        <p class="font-bold text-slate-800">Aguardando cartão na maquininha...</p>
+        <p class="text-xs text-slate-500 mt-1">${mod} • ${formatBRL(val)}</p>
+      `;
+
+      setTimeout(() => {
+        box.innerHTML = `
+          <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500 text-white flex items-center justify-center text-2xl mb-4">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <p class="font-bold text-emerald-700 text-lg">Pagamento Aprovado!</p>
+          <p class="text-xs text-slate-500 mt-1">Transação integrada registrada no caixa (${formatBRL(val)}).</p>
+        `;
+        showToast('Pagamento na maquininha aprovado!');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 7. VETERINÁRIO
+    // =========================================================================
+    function renderVeterinario() {
+      const pet = db.prontuarios.find(p => p.id === selectedPetId) || db.prontuarios[0];
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="space-y-3">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-1">Pacientes</p>
+            ${db.prontuarios.map(p => `
+              <button onclick="selectedPetId=${p.id}; renderCurrentView();" class="w-full text-left p-4 rounded-2xl border transition-all ${p.id === pet.id ? 'bg-cyan-50 border-cyan-400 shadow-xs' : 'bg-white border-cyan-100 hover:border-cyan-300'}">
+                <p class="font-bold text-slate-900">${p.pet}</p>
+                <p class="text-xs text-slate-500">${p.especie}</p>
+                <p class="text-xs text-slate-400 mt-1">Tutor: ${p.tutor}</p>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="lg:col-span-2 bg-white border border-cyan-100 rounded-2xl p-6 shadow-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <h3 class="text-xl font-bold text-slate-900">${pet.pet}</h3>
+                <p class="text-sm text-slate-500">${pet.especie} • Tutor: ${pet.tutor}</p>
+              </div>
+              <button onclick="openNovoRegistroVetModal(${pet.id})" class="bg-cyan-500 hover:bg-cyan-600 text-white px-4 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-plus text-amber-300"></i> Novo Registro
+              </button>
+            </div>
+
+            <div class="mt-5 space-y-4">
+              ${pet.registros.map(r => {
+                const iconMap = {
+                  'Vacina': 'bg-emerald-50 text-emerald-600 fa-syringe',
+                  'Consulta': 'bg-cyan-50 text-cyan-600 fa-stethoscope',
+                  'Receita': 'bg-purple-50 text-purple-600 fa-prescription-bottle-medical',
+                  'Exame': 'bg-amber-50 text-amber-600 fa-vial'
+                };
+                const style = iconMap[r.tipo] || 'bg-slate-100 text-slate-600 fa-notes-medical';
+                return `
+                  <div class="flex items-start gap-3.5 p-4 rounded-xl border border-slate-100 bg-slate-50/60">
+                    <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${style.split(' ').slice(0,2).join(' ')}">
+                      <i class="fa-solid ${style.split(' ')[2]}"></i>
+                    </div>
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wide text-slate-500">${r.tipo}</span>
+                        <span class="text-xs text-slate-400">• ${r.data}</span>
+                      </div>
+                      <h4 class="font-bold text-slate-900 text-sm mt-0.5">${r.titulo}</h4>
+                      <p class="text-sm text-slate-600 mt-1">${r.detalhe}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openNovoRegistroVetModal(petId) {
+      openModal('Adicionar Registro ao Prontuário', `
+        <form onsubmit="salvarRegistroVet(event, ${petId})" class="space-y-4">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Tipo</label>
+            <select name="tipo" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm bg-white">
+              <option>Consulta</option><option>Vacina</option><option>Receita</option><option>Exame</option>
+            </select>
+          </div>
+          <div><label class="text-xs font-semibold text-slate-600">Título</label><input required name="titulo" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm" placeholder="Ex: Vacina Gripe Canina"></div>
+          <div><label class="text-xs font-semibold text-slate-600">Detalhes / Observações</label><textarea required name="detalhe" rows="3" class="w-full mt-1 border border-slate-200 rounded-xl px-3 py-2 text-sm" placeholder="Descreva a prescrição, lote ou resultado..."></textarea></div>
+          <button type="submit" class="w-full bg-cyan-500 hover:bg-cyan-600 text-white py-2.5 rounded-xl font-semibold text-sm">Salvar no Prontuário</button>
+        </form>
+      `);
+    }
+
+    function salvarRegistroVet(e, petId) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const pet = db.prontuarios.find(p => p.id === petId);
+      pet.registros.unshift({
+        tipo: fd.get('tipo'),
+        data: '17/12/2026',
+        titulo: fd.get('titulo'),
+        detalhe: fd.get('detalhe')
+      });
+      saveDB();
+      closeModal();
+      showToast('Registro adicionado ao prontuário!');
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // 8. PACOTES E COMISSÃO
+    // =========================================================================
+    function renderPacotes() {
+      return `
+        <div class="space-y-8">
+          <div>
+            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-ticket text-cyan-600"></i> Saldo de Pacotes de Banho</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${db.pacotes.map(pk => {
+                const restam = pk.total - pk.usados;
+                const pct = Math.round((pk.usados / pk.total) * 100);
+                return `
+                  <div class="bg-white border border-cyan-100 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-xs">
+                    <div>
+                      <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-900">${pk.pet}</h4>
+                        <span class="text-xs font-bold px-2.5 py-1 rounded-full ${restam > 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-500'}">Restam ${restam}</span>
+                      </div>
+                      <p class="text-xs text-slate-500 mt-0.5">${pk.plano} • ${pk.tutor}</p>
+                      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4">
+                        <div class="h-full bg-cyan-500 rounded-full transition-all" style="width:${pct}%"></div>
+                      </div>
+                      <p class="text-[11px] text-slate-400 mt-1.5">${pk.usados} de ${pk.total} banhos utilizados</p>
+                    </div>
+                    <button ${restam===0?'disabled':''} onclick="darBaixaBanho(${pk.id})" class="w-full py-2 rounded-xl bg-cyan-50 hover:bg-cyan-500 text-cyan-700 hover:text-white disabled:opacity-40 text-xs font-semibold transition-colors">
+                      Dar baixa em 1 banho
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white border border-cyan-100 rounded-2xl overflow-hidden shadow-xs">
+            <div class="px-5 py-4 border-b border-slate-100 font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-percent text-cyan-600"></i> Relatório de Comissões por Profissional
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead class="bg-cyan-50/70 text-cyan-900 text-xs uppercase font-semibold border-b border-cyan-100">
+                  <tr>
+                    <th class="px-5 py-3.5">Profissional</th>
+                    <th class="px-5 py-3.5">Função</th>
+                    <th class="px-5 py-3.5">Serviços</th>
+                    <th class="px-5 py-3.5">Faturamento</th>
+                    <th class="px-5 py-3.5">% Comissão</th>
+                    <th class="px-5 py-3.5">A Receber</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.profissionais.map(pr => {
+                    const valorComissao = pr.faturamento * (pr.comissaoPct / 100);
+                    return `
+                      <tr class="hover:bg-cyan-50/30">
+                        <td class="px-5 py-3.5 font-semibold text-slate-900">${pr.nome}</td>
+                        <td class="px-5 py-3.5 text-slate-600">${pr.cargo}</td>
+                        <td class="px-5 py-3.5 text-slate-700">${pr.servicosMes}</td>
+                        <td class="px-5 py-3.5 text-slate-700">${formatBRL(pr.faturamento)}</td>
+                        <td class="px-5 py-3.5 font-semibold text-cyan-600">${pr.comissaoPct}%</td>
+                        <td class="px-5 py-3.5 font-extrabold text-emerald-600">${formatBRL(valorComissao)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function darBaixaBanho(id) {
+      const pk = db.pacotes.find(x => x.id === id);
+      if (pk && pk.usados < pk.total) {
+        pk.usados++;
+        saveDB();
+        showToast(`Baixa registrada para ${pk.pet}! Restam ${pk.total - pk.usados} banhos.`);
+        renderCurrentView();
+      }
+    }
+
+    // Inicializa na Visão Geral
+    navigate('dashboard');
+  </script>
+</body>
+</html>
